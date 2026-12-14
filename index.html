@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltage &amp; Wave — 88-Key MIDI &amp; Piano Pentagram Engraver</title>
+  <meta name="description" content="88-key MIDI &amp; piano pentagram engraver built by Voltage &amp; Wave Studio, London." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 24'%3E%3Crect x='0' y='0' width='18' height='24' fill='%23d93848'/%3E%3Cpath d='M4 5.5L9 18.5L14 5.5' fill='none' stroke='%23f7f2e7' stroke-width='2.6' stroke-linecap='square'/%3E%3Crect x='18' y='1' width='19' height='22' fill='%23161413' stroke='%23d93848' stroke-width='2'/%3E%3Cpath d='M21 12c1.5-5.5 3.2-5.5 4.7 0s3.2 5.5 4.7 0 2.6-4.5 2.6-4.5' fill='none' stroke='%23d93848' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/studio.css" />
+</head>
+<body class="p-3 sm:p-5 flex flex-col items-center justify-between">
+
+  <main class="w-full max-w-6xl flex flex-col gap-3.5">
+
+    <!-- V&W STUDIO HEADER -->
+    <header class="vw-panel no-print px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <a href="https://voltageandwave.co.uk/" target="_blank" rel="noopener" class="flex items-center gap-3 group" aria-label="Voltage &amp; Wave Studio">
+          <svg class="h-7 w-auto block shrink-0" viewBox="0 0 38 24" aria-hidden="true">
+            <rect x="0" y="0" width="18" height="24" fill="#d93848"/>
+            <path d="M4 5.5L9 18.5L14 5.5" fill="none" stroke="#f7f2e7" stroke-width="2.4" stroke-linecap="square"/>
+            <rect x="18" y="1" width="19" height="22" fill="none" stroke="#d93848" stroke-width="2"/>
+            <path d="M21 12c1.5-5.5 3.2-5.5 4.7 0s3.2 5.5 4.7 0 2.6-4.5 2.6-4.5" fill="none" stroke="#d93848" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-mono text-xs sm:text-sm font-bold tracking-[0.15em] text-[#f7f2e7] uppercase group-hover:text-[#d93848] transition-colors">
+              VOLTAGE &amp; WAVE
+            </span>
+            <span class="font-mono text-[10px] text-[#9e9589] tracking-wider uppercase">
+              88-KEY MIDI &amp; PIANO PENTAGRAM ENGRAVER · LONDON
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="midi-pill" class="px-2.5 py-1 bg-[#0f0e0d] border border-[#3d3732] font-mono text-[11px] text-[#9e9589] uppercase tracking-wider">
+          MIDI: SCANNING...
+        </span>
+        <button id="btn-monitor" type="button" class="px-3 py-1.5 bg-[rgba(217,56,72,0.14)] border border-[rgba(217,56,72,0.52)] text-[#f7f2e7] font-mono text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-[#d93848] transition">
+          SOUND: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. TRANSPORT & SCORE CONTROLS -->
+    <section class="vw-panel reticle no-print p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <!-- Active Note / Chord Readout + Metronome -->
+        <div class="flex items-center gap-3.5">
+          <div id="live-box" class="min-w-[108px] h-13 py-1.5 px-3 bg-[#0f0e0d] border border-[#3d3732] flex flex-col items-center justify-center">
+            <span id="live-note" class="font-mono text-base font-bold text-[#9e9589] leading-none">--</span>
+            <span id="live-sub" class="font-mono text-[9px] text-[#9e9589] uppercase tracking-wider mt-1">READY</span>
+          </div>
+
+          <div class="flex flex-col gap-1 font-mono text-[10px]">
+            <span class="text-[#9e9589] uppercase tracking-wider">METRONOME</span>
+            <div class="flex items-center gap-2.5">
+              <div id="beat-dots" class="flex items-center gap-1.5"></div>
+              <label class="flex items-center gap-1.5 text-[#e7e0d2] cursor-pointer">
+                <input id="chk-click" type="checkbox" checked class="accent-[#d93848]" />
+                <span>CLICK</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Transport Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-record" type="button" class="px-5 py-2.5 bg-[#d93848] hover:bg-[#b82837] text-[#f7f2e7] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2 shadow-[0_4px_18px_rgba(217,56,72,0.35)] transition cursor-pointer">
+            <span id="rec-led" class="w-2.5 h-2.5 rounded-full bg-[#f7f2e7]"></span>
+            <span id="rec-text">RECORD TO SCORE</span>
+          </button>
+
+          <button id="btn-play" type="button" class="px-4 py-2.5 bg-[#1e1b19] hover:border-[#e8b838] border border-[#3d3732] text-[#e8b838] font-mono text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer">
+            <span id="play-icon">&#9654;</span>
+            <span id="play-text">PLAY</span>
+          </button>
+
+          <button id="btn-undo" type="button" class="px-3 py-2.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] font-mono text-xs uppercase tracking-wider transition cursor-pointer">
+            UNDO
+          </button>
+
+          <button id="btn-clear" type="button" class="px-3 py-2.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#9e9589] hover:text-[#f7f2e7] font-mono text-xs uppercase tracking-wider transition cursor-pointer">
+            CLEAR
+          </button>
+        </div>
+      </div>
+
+      <!-- Musical Parameters & Exports -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 bg-[#0f0e0d] border border-[#2c2825] px-3 py-2 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 bg-[#161413] border border-[#3d3732] px-2.5 py-1">
+            <span class="text-[#9e9589] text-[10px] uppercase">BPM</span>
+            <input id="inp-bpm" type="number" min="40" max="240" value="120" class="w-12 bg-transparent text-[#e8b838] font-bold outline-none" />
+          </label>
+
+          <select id="sel-metre" class="bg-[#161413] border border-[#3d3732] px-2.5 py-1 text-[#f7f2e7] font-semibold outline-none cursor-pointer">
+            <option value="4/4" selected>4/4 Time</option>
+            <option value="3/4">3/4 Waltz</option>
+            <option value="6/8">6/8 Compound</option>
+            <option value="2/4">2/4</option>
+          </select>
+
+          <select id="sel-grid" class="bg-[#161413] border border-[#3d3732] px-2.5 py-1 text-[#e8b838] font-semibold outline-none cursor-pointer">
+            <option value="1">Snap: 1/4</option>
+            <option value="0.5" selected>Snap: 1/8</option>
+            <option value="0.25">Snap: 1/16</option>
+          </select>
+
+          <select id="sel-clef" class="bg-[#161413] border border-[#3d3732] px-2.5 py-1 text-[#e7e0d2] font-semibold outline-none cursor-pointer">
+            <option value="auto" selected>Clef: Auto (Grand / Treble / Bass)</option>
+            <option value="grand">Grand Stave (Piano)</option>
+            <option value="treble">Treble Clef</option>
+            <option value="bass">Bass Clef</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-[11px]">
+          <button id="btn-demo" type="button" class="text-[#9e9589] hover:text-[#e8b838] underline cursor-pointer">Load Waltz Demo</button>
+          <span class="text-[#3d3732]">|</span>
+          <button id="btn-print" type="button" class="text-[#e7e0d2] hover:text-[#e8b838] font-bold cursor-pointer">Print / PDF</button>
+          <span class="text-[#3d3732]">|</span>
+          <button id="btn-svg" type="button" class="text-[#e7e0d2] hover:text-[#d93848] font-bold cursor-pointer">Download SVG</button>
+          <span class="text-[#3d3732]">|</span>
+          <button id="btn-xml" type="button" class="text-[#d93848] hover:text-[#f7f2e7] font-bold cursor-pointer">Download MusicXML</button>
+        </div>
+      </div>
+
+      <div id="status-msg" class="font-mono text-[11px] text-[#9e9589]">
+        Connect a USB MIDI keyboard or play the 88-key concert piano below. Press <strong class="text-[#f7f2e7]">RECORD TO SCORE</strong> to engrave notes in real time.
+      </div>
+    </section>
+
+    <!-- 2. ENGRAVED PENTAGRAM SHEET -->
+    <section class="vw-panel print-sheet-container p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2c2825] pb-2.5">
+        <div class="flex items-center gap-2.5">
+          <input id="inp-title" type="text" value="Studio Sketch" class="bg-transparent border-b border-transparent focus:border-[#d93848] text-base sm:text-lg font-extrabold tracking-tight text-[#f7f2e7] outline-none px-1" />
+          <span id="badge-key" class="px-2.5 py-0.5 bg-[rgba(217,56,72,0.14)] border border-[rgba(217,56,72,0.52)] text-[#d93848] font-mono text-xs font-bold uppercase tracking-wider">
+            C Major
+          </span>
+          <span id="badge-stats" class="font-mono text-xs text-[#9e9589]">
+            0 Notes
+          </span>
+        </div>
+        <span class="font-mono text-[10px] uppercase tracking-widest text-[#9e9589]">V&amp;W ENGRAVING SHEET</span>
+      </div>
+
+      <!-- Captured Note / Chord Pills -->
+      <div id="note-strip" class="no-print flex items-center gap-1.5 overflow-x-auto py-1 min-h-[30px] font-mono text-xs">
+        <span class="text-[#9e9589] italic text-[11px]">Recorded notes and chords will appear here as you play...</span>
+      </div>
+
+      <!-- Warm Cream Engraved Sheet Paper -->
+      <div class="paper-sheet w-full p-3 sm:p-5 overflow-x-auto">
+        <div id="score-canvas" class="min-w-[680px]"></div>
+      </div>
+    </section>
+
+    <!-- 3. FULL 88-KEY CONCERT PIANO KEYBED (A0 – C8) -->
+    <section class="vw-panel no-print p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[#9e9589] font-bold uppercase tracking-wider mr-1">REGISTER:</span>
+          <button type="button" data-jump="21" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">A0 (SUB)</button>
+          <button type="button" data-jump="36" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">C2 (BASS)</button>
+          <button type="button" data-jump="48" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">C3</button>
+          <button type="button" data-jump="60" class="jump-btn px-2 py-0.5 bg-[rgba(217,56,72,0.16)] hover:bg-[#d93848] border border-[rgba(217,56,72,0.52)] text-[#f7f2e7] font-bold cursor-pointer">C4 (MIDDLE C)</button>
+          <button type="button" data-jump="72" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">C5</button>
+          <button type="button" data-jump="84" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">C6</button>
+          <button type="button" data-jump="96" class="jump-btn px-2 py-0.5 bg-[#0f0e0d] hover:border-[#d93848] border border-[#3d3732] text-[#e7e0d2] cursor-pointer">C7–C8</button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[10px] text-[#9e9589]">
+          <span class="uppercase tracking-wider">QWERTY OCTAVE:</span>
+          <button id="btn-oct-down" type="button" class="px-2 py-0.5 bg-[#0f0e0d] border border-[#3d3732] hover:border-[#e8b838] text-[#e7e0d2] font-bold cursor-pointer">[Z] -1</button>
+          <span id="qwerty-oct-label" class="text-[#e8b838] font-bold">C4–C5</span>
+          <button id="btn-oct-up" type="button" class="px-2 py-0.5 bg-[#0f0e0d] border border-[#3d3732] hover:border-[#e8b838] text-[#e7e0d2] font-bold cursor-pointer">[X] +1</button>
+        </div>
+      </div>
+
+      <div class="keybed-wrap w-full overflow-hidden">
+        <div id="keyboard-scroll" class="keybed-scroll w-full h-36 sm:h-44 overflow-x-auto overflow-y-hidden relative">
+          <div class="keybed-felt"></div>
+          <div id="keyboard" style="width: 1768px;" class="relative h-full"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VOLTAGE & WAVE STUDIO FOOTER -->
+  <footer class="no-print w-full max-w-6xl mt-6 pt-4 pb-2 border-t border-[#2c2825] font-mono text-[11px] text-[#9e9589] flex flex-wrap gap-3 justify-between items-center">
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="https://voltageandwave.co.uk/" target="_blank" rel="noopener" class="text-[#f7f2e7] font-bold hover:text-[#d93848] transition-colors">Voltage &amp; Wave Studio</a>
+      <span>|</span>
+      <a href="mailto:patch@voltageandwave.co.uk" class="hover:text-[#d93848] transition-colors">patch@voltageandwave.co.uk</a>
+      <span>|</span>
+      <a href="https://github.com/josev2046/v-w-web-audio-tools" target="_blank" rel="noopener" class="hover:text-[#d93848] transition-colors">Web Audio Tools</a>
+      <span>|</span>
+      <a href="https://reverb.com/uk/shop/voltageandwave" target="_blank" rel="noopener" class="hover:text-[#d93848] transition-colors">Reverb shop</a>
+    </div>
+    <div>
+      &copy; <span id="year">2026</span> Voltage &amp; Wave &amp; Jos&eacute; Vel&aacute;zquez. All rights reserved.
+    </div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
